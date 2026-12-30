@@ -8,6 +8,9 @@ Checked December 30, 2026.
 | NOAA Space Weather Prediction Center | Kp, R/S/G scales, GOES X-ray flux | Work of the U.S. Government, public domain in the U.S. Credit requested. | Allowed |
 | USGS Earthquake Hazards Program | Past-day earthquakes | USGS-authored data are U.S. public domain. Credit requested. https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits | Allowed |
 | NASA EONET | Open natural events | NASA promotes full and open sharing of its data. Credit requested. | Allowed |
+| NOAA National Data Buoy Center | Marine buoy observations (via UOGW and directly) | U.S. public domain. Credit requested. | Allowed |
+| PacIOOS / University of Hawaii WaveWatch III global wave model | Global significant wave height (model 2.1.0) | The dataset license states the data may be used and redistributed for free. Credit requested. | Allowed with credit |
+| Aerostratospheric UOGW | Space-weather standby snapshot and marine buoy layer | Published by Aerostratospheric | Allowed |
 
 ## What is published
 

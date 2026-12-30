@@ -17,7 +17,7 @@ One row per reading, sorted by reading_unix. Key: reading_unix.
 | band_code, band_label, band_tier | string, string, int | Band, rating label, tier 1-5 |
 | active_factors | int | Number of factors available |
 | reweighted | bool | True if weights were renormalized |
-| {factor}_score | float | Factor score for temperature, atmosphere, space, seismic, hazards |
+| {factor}_score | float | Factor score for temperature, atmosphere, space, seismic, hazards (v1 column order) |
 | {factor}_status | string | ok or unavailable (full rows) |
 | {factor}_effective_weight | float | Weight actually used after reweighting (full rows) |
 | temperature_stations_reporting | int | Reference points reporting |
@@ -40,6 +40,31 @@ One row per reading, sorted by reading_unix. Key: reading_unix.
 | hazards_open_events_14d | int | Open EONET events in the last 14 days |
 | hazards_weighted_index | float | Category-weighted event index |
 | hazards_cat_* | int | Open events per category |
+
+Columns added for model v2, appended after the v1 columns:
+
+| Column | Type | Description |
+|---|---|---|
+| raw_score | float | Composite before EMA spike smoothing (v2) |
+| smoothed | bool | True if EMA smoothing was applied (full rows, v2) |
+| confidence_score | int | Data-confidence score, 0-100 (v2) |
+| confidence_level | string | High, Moderate, Low, or Unavailable (full rows, v2) |
+| marine_score, marine_status, marine_effective_weight | float, string, float | Marine factor score, status, and weight used |
+| marine_global_points | int | Ocean grid points in the global sea-state sample (v2.1) |
+| marine_global_valid_time_utc | string | Valid time of the global wave model sample (v2.1) |
+| marine_global_median_wave_m, marine_global_p90_wave_m | float | Area-weighted median and 90th percentile significant wave height, m (v2.1) |
+| marine_global_share_waves_6m, marine_global_share_waves_8m | float | Area-weighted share of ocean points with waves of 6 m or more, and 8 m or more (v2.1) |
+| marine_global_score | float | Global sea-state component score (v2.1) |
+| marine_buoy_score | float | UOGW/NDBC buoy component score (v2.1) |
+| marine_blend | string | How the marine components were combined (v2.1) |
+| marine_buoys_reporting, marine_buoys_total | int | UOGW/NDBC buoys reporting, and in the set |
+| marine_median_wave_height_m, marine_max_wave_height_m | float | Median and maximum buoy wave height, m |
+| marine_mean_marine_wind_ms | float | Mean buoy wind speed, m/s |
+| marine_high_wave_buoys_4m, marine_rough_wave_buoys_6m | int | Buoys with waves of 4 m or more, and 6 m or more |
+| marine_low_pressure_buoys_995hpa | int | Buoys with pressure below 995 hPa |
+| marine_via_direct_fallback | int | Buoys read directly from NOAA NDBC because the UOGW observation was stale |
+
+For history rows, marine_score, raw_score, and confidence_score are filled when the API history provides them; metric columns are filled only for full rows. Columns added later are empty for earlier readings.
 
 ## data/stations.csv and data/stations.parquet
 

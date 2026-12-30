@@ -16,6 +16,8 @@ The Planetary Stability Score is Aerostratospheric's own 0-100 index of how calm
 | Seismic activity, past 24 hours | 15% | USGS earthquake feed (M2.5+) |
 | Surface and atmospheric hazards, open events over 14 days | 10% | NASA EONET |
 
+The table above is model 1.0.0. From model 2.0.0 the score has six factors: temperature 26%, atmosphere 22%, space weather 18%, marine 12%, seismic 13%, and hazards 9%. In model 2.1.0 the marine factor combines a global WaveWatch III sea-state sample (PacIOOS / University of Hawaii) with UOGW's 6 NOAA NDBC buoys. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+
 | Band | Score | Rating | Color |
 |---|---|---|---|
 | BAND 1 | 85-100 | Calm | Green #34d399 |
@@ -26,13 +28,23 @@ The Planetary Stability Score is Aerostratospheric's own 0-100 index of how calm
 
 Full formulas are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md). Column definitions are in [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 
+## Model versions
+
+| Version | Factors and weights | Notes |
+|---|---|---|
+| 1.0.0 | Temperature 30%, atmosphere 25%, space weather 20%, seismic 15%, hazards 10% | Five factors |
+| 2.0.0 | Temperature 26%, atmosphere 22%, space weather 18%, marine 12%, seismic 13%, hazards 9% | Adds the marine factor from UOGW's 6 NOAA NDBC buoys; adds trimmed means, an outlier guard, spike smoothing, and a data-confidence score |
+| 2.1.0 | Same six factors and weights as 2.0.0 | Marine factor broadened to a global sea-state sample and recalibrated |
+
+Each stored row carries its model_version, so readings from different versions can be told apart. Scores from different versions are not strictly comparable, because the factor set and weights changed.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | src/planetary_stability/scoring.py | Reference implementation of the scoring model (Python port of the live service, standard library only) |
 | src/planetary_stability/collect.py | Collector that appends real readings from the public API to CSV and Parquet, without duplicates |
-| data/scores.csv, data/scores.parquet | One row per reading: score, band, factor scores, and factor metrics |
+| data/scores.csv, data/scores.parquet | One row per reading: model version, score, band, factor scores, confidence, and factor metrics |
 | data/stations.csv, data/stations.parquet | The 16 reference points for each full reading |
 | data/last_collection.json | Summary of the latest collector run |
 | huggingface/README.md | Dataset card published to Hugging Face |
@@ -67,5 +79,8 @@ Please credit Aerostratospheric and the upstream sources:
 - NOAA Space Weather Prediction Center.
 - U.S. Geological Survey Earthquake Hazards Program.
 - NASA Earth Observatory Natural Event Tracker (EONET).
+- NOAA National Data Buoy Center (marine buoys).
+- WaveWatch III global wave model output served by PacIOOS, University of Hawaii (global sea state).
+- Aerostratospheric Unified Open Global Weather (UOGW): https://github.com/Midwest-Stratospheric/Unified-Open-Global-Weather
 
 The score is an independent informational index computed by Aerostratospheric. It is not an official government warning, flight advisory, or safety forecast. Naming these data sources does not imply any endorsement or affiliation.

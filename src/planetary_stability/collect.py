@@ -30,8 +30,11 @@ from pathlib import Path
 from typing import Any
 
 API_URL = "https://www.midwestsds.com/planetary-stability-api.php"
-USER_AGENT = "AerostratosphericPlanetaryStabilityCollector/1.0 (+https://www.midwestsds.com/planetary-stability.html)"
+USER_AGENT = "AerostratosphericPlanetaryStabilityCollector/2.1 (+https://www.midwestsds.com/planetary-stability.html)"
 FACTORS = ["temperature", "atmosphere", "space", "seismic", "hazards"]
+# Added with model v2. Columns for these are appended after the v1 columns so the
+# original column order stays unchanged.
+V2_FACTORS = ["marine"]
 HAZARD_CATS = ["wildfires", "severeStorms", "volcanoes", "dustHaze", "floods", "seaLakeIce", "other"]
 
 SCORE_COLUMNS: list[tuple[str, str]] = [
@@ -54,6 +57,21 @@ SCORE_COLUMNS += [
     ("seismic_max_magnitude", "float64"), ("seismic_max_event_place", "string"),
     ("hazards_open_events_14d", "int64"), ("hazards_weighted_index", "float64"),
 ] + [(f"hazards_cat_{c}", "int64") for c in HAZARD_CATS]
+# v2 / v2.1 columns, appended at the end.
+SCORE_COLUMNS += [("raw_score", "float64"), ("smoothed", "bool"), ("confidence_score", "int64"), ("confidence_level", "string")]
+for _f in V2_FACTORS:
+    SCORE_COLUMNS += [(f"{_f}_score", "float64"), (f"{_f}_status", "string"), (f"{_f}_effective_weight", "float64")]
+SCORE_COLUMNS += [
+    ("marine_global_points", "int64"), ("marine_global_valid_time_utc", "string"),
+    ("marine_global_median_wave_m", "float64"), ("marine_global_p90_wave_m", "float64"),
+    ("marine_global_share_waves_6m", "float64"), ("marine_global_share_waves_8m", "float64"),
+    ("marine_global_score", "float64"), ("marine_buoy_score", "float64"), ("marine_blend", "string"),
+    ("marine_buoys_reporting", "int64"), ("marine_buoys_total", "int64"),
+    ("marine_median_wave_height_m", "float64"), ("marine_max_wave_height_m", "float64"),
+    ("marine_mean_marine_wind_ms", "float64"), ("marine_high_wave_buoys_4m", "int64"),
+    ("marine_rough_wave_buoys_6m", "int64"), ("marine_low_pressure_buoys_995hpa", "int64"),
+    ("marine_via_direct_fallback", "int64"),
+]
 
 STATION_COLUMNS: list[tuple[str, str]] = [
     ("reading_unix", "int64"), ("reading_utc", "string"), ("station_id", "string"), ("name", "string"),
@@ -135,6 +153,25 @@ def full_row(api: dict[str, Any], collected: str) -> dict[str, Any] | None:
     cats = hm.get("categories") or {}
     for c in HAZARD_CATS:
         row[f"hazards_cat_{c}"] = cats.get(c)
+    row["raw_score"] = api.get("raw_score")
+    row["smoothed"] = api.get("smoothed") if isinstance(api.get("smoothed"), bool) else None
+    conf = api.get("confidence") if isinstance(api.get("confidence"), dict) else {}
+    row["confidence_score"] = conf.get("score")
+    row["confidence_level"] = conf.get("level")
+    for f in V2_FACTORS:
+        fd = factors.get(f) or {}
+        row[f"{f}_score"] = fd.get("score")
+        row[f"{f}_status"] = fd.get("status")
+        row[f"{f}_effective_weight"] = fd.get("effective_weight")
+    mm = (factors.get("marine") or {}).get("metrics") or {}
+    for k in ["global_points", "global_valid_time_utc", "global_median_wave_m", "global_p90_wave_m",
+              "global_share_waves_6m", "global_share_waves_8m", "global_score", "buoy_score", "blend",
+              "buoys_reporting", "buoys_total", "median_wave_height_m", "max_wave_height_m",
+              "mean_marine_wind_ms", "high_wave_buoys_4m", "rough_wave_buoys_6m",
+              "low_pressure_buoys_995hpa", "via_direct_fallback"]:
+        row[f"marine_{k}"] = mm.get(k)
+    if api.get("model_version"):
+        row["model_version"] = api.get("model_version")
     return row
 
 
@@ -146,14 +183,29 @@ def history_row(h: dict[str, Any], collected: str, version: str | None) -> dict[
         "reading_utc": h.get("iso"),
         "collected_utc": collected,
         "record_detail": "history",
-        "model_version": version,
+        "model_version": history_version(h, version),
         "score": h.get("score"),
         "band_code": h.get("band_code"),
         "band_label": h.get("band"),
     }
-    for f in FACTORS:
+    for f in FACTORS + V2_FACTORS:
         row[f"{f}_score"] = (h.get("factors") or {}).get(f)
+    row["raw_score"] = h.get("raw_score")
+    row["confidence_score"] = h.get("confidence")
     return row
+
+
+def history_version(h: dict[str, Any], current_version: str | None) -> str | None:
+    """Model version of a history reading.
+
+    v2 history entries carry model_version. Older v1 entries do not, and they have
+    no marine factor, so they are recorded as 1.0.0 rather than the current version.
+    """
+    if h.get("model_version"):
+        return str(h["model_version"])
+    if "marine" not in (h.get("factors") or {}):
+        return "1.0.0"
+    return current_version
 
 
 def station_rows(api: dict[str, Any]) -> list[dict[str, Any]]:
@@ -286,6 +338,10 @@ def main(argv: list[str] | None = None) -> int:
         elif existing.get("record_detail") != "full":
             scores[key] = cur
             upgraded += 1
+        elif existing.get("model_version") != cur.get("model_version") and cur.get("model_version"):
+            # Same timestamp stored under an older model label: replace with the API detail.
+            scores[key] = cur
+            upgraded += 1
         else:
             skipped += 1
         if not cur["stale"]:
@@ -313,6 +369,7 @@ def main(argv: list[str] | None = None) -> int:
         "station_rows_total": len(station_list),
         "latest_score": float(latest["score"]) if latest.get("score") not in (None, "") else None,
         "latest_band": latest.get("band_label"),
+        "latest_model_version": latest.get("model_version") or None,
         "parquet_written": pq_ok,
     }
     (data_dir / "last_collection.json").write_text(json.dumps(summary, indent=2) + "\n")

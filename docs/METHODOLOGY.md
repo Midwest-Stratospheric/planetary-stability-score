@@ -1,4 +1,6 @@
-# Planetary Stability Score methodology (model version 1.0.0)
+# Planetary Stability Score methodology
+
+The live service currently runs model version 2.1.0. The sections below first describe model 1.0.0, which the stored history starts with, and then the changes in versions 2.0.0 and 2.1.0.
 
 The Aerostratospheric Planetary Stability Score is a transparent 0-100 index. Higher means calmer conditions across the monitored systems. It is computed by Aerostratospheric from public scientific feeds. Missing feeds are marked unavailable and the remaining weights are reweighted proportionally. Readings are never fabricated.
 
@@ -79,3 +81,46 @@ The live service refreshes about every 15 minutes and keeps a rolling history of
 
 - The temperature and atmosphere factors use forecast-model values for 16 points, not a full global grid.
 - The score is informational. It is not an official warning, advisory, or forecast.
+
+## Model 2.0.0
+
+Model 2.0.0 keeps the five earlier factors, reweights them, and adds a marine factor:
+
+| Factor | Weight |
+|---|---|
+| Global temperature anomalies | 26% |
+| Atmospheric dynamics | 22% |
+| Geomagnetic and space weather | 18% |
+| Marine | 12% |
+| Seismic activity, past 24 hours | 13% |
+| Surface and atmospheric hazards | 9% |
+
+Changes:
+- Temperature and atmosphere use a 10% trimmed mean across the 16 reference points, with a physical-bounds filter and a median-absolute-deviation outlier guard.
+- Space weather uses NOAA SWPC, with the UOGW space-weather snapshot as a standby if SWPC cannot be read and the snapshot is less than 6 hours old.
+- Seismic uses the USGS past-day M2.5+ feed, with the M4.5+ feed as a fallback.
+- The marine factor used UOGW's 6 NOAA NDBC buoys (46026, 44025, 46013, 46042, 41008, 46029), falling back to direct NOAA NDBC realtime files when the UOGW observations were more than 6 hours old.
+- A gentle EMA smoothing (70% current raw score + 30% previous score, when the previous v2 reading is 60 minutes old or less) reduces single-reading jumps. Both raw_score and score are published.
+- A data-confidence score from 0 to 100 reflects how many factors, reference points, and buoys reported, with small deductions for outliers and fallbacks.
+- UOGW feeds older than 6 hours are excluded, and UOGW layers under non-commercial terms are not used.
+
+## Model 2.1.0: global marine factor
+
+Model 2.0.0's marine factor rested on 6 buoys off the US coast, mostly in the northeast Pacific, and ordinary rough coastal seas could pull it down sharply. Model 2.1.0 broadens it to a global sample and keeps the UOGW buoys in the mix.
+
+Global component (75%):
+- Source: WaveWatch III global significant wave height, served by PacIOOS (University of Hawaii). The dataset license allows free use and redistribution. MET Norway Oceanforecast was considered, but it only covers northern and western Europe.
+- Sample: a 5-degree grid from 70 S to 70 N, about 1,400 ocean points, covering the Southern Ocean, the southern mid-latitudes, the tropics, and the northern oceans. Statistics are weighted by the cosine of latitude so high latitudes are not over-represented.
+- Thresholds are set above ordinary sea states seen across the seasons (area-weighted median about 2.1-2.5 m, 90th percentile about 3.9-5.0 m, share of ocean at 8 m or more about 0.2-1.6%):
+
+    global = 100 - max(0, median - 3.0 m) * 20 - max(0, p90 - 5.5 m) * 8 - max(0, share(waves >= 8 m) - 0.03) * 400
+
+Buoy component (25%):
+- UOGW's 6 NOAA NDBC buoys, with direct NOAA NDBC realtime files when the UOGW observation is older than 6 hours.
+- Thresholds follow the buoys' own seasonal range (December median of the buoy-median wave about 2.4 m, 90th percentile about 3.9 m):
+
+    buoys = 100 - max(0, median buoy wave - 4.0 m) * 10 - (share of buoys with waves >= 6 m) * 25 - max(0, mean buoy wind - 15 m/s) * 2 - (buoys below 995 hPa) * 2
+
+Marine score = 0.75 * global + 0.25 * buoys. If one component is unavailable, the other is used alone. If both are unavailable, the marine factor is unavailable and the other weights are reweighted.
+
+The weights of the six factors are unchanged from 2.0.0.

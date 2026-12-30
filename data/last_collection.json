@@ -1,0 +1,15 @@
+{
+  "collected_utc": "2026-12-30T20:26:10Z",
+  "api_reading_utc": "2026-12-30T20:19:10Z",
+  "api_status": "live",
+  "api_stale": false,
+  "rows_before": 2,
+  "rows_added": 0,
+  "rows_upgraded": 0,
+  "duplicates_skipped": 3,
+  "rows_total": 2,
+  "station_rows_total": 16,
+  "latest_score": 82.2,
+  "latest_band": "Steady",
+  "parquet_written": true
+}

@@ -17,4 +17,3 @@ Only values published by the public Aerostratospheric API are stored: the score,
 
 - Data: CC BY 4.0. It satisfies MET Norway's attribution requirement and is compatible with the public-domain U.S. sources.
 - Code: MIT, copyright Aerostratospheric.
-

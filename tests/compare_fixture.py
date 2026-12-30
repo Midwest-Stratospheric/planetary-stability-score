@@ -35,4 +35,3 @@ for k in ref:
 print("score py", out["score"], "php", ref["score"], "| diffs:", len(diffs))
 for d in diffs[:30]:
     print("  ", d)
-

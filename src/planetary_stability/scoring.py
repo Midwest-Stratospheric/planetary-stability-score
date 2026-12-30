@@ -466,4 +466,3 @@ def _fmt_round(v: float) -> str:
     """PHP string concatenation of round($v, 1): 5.0 becomes '5'."""
     r = php_round(v, 1)
     return str(int(r)) if r == int(r) else repr(r)
-

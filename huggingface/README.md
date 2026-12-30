@@ -92,4 +92,3 @@ Naming these data sources does not imply any endorsement by or affiliation with 
 
     Aerostratospheric (2026). Aerostratospheric Planetary Stability Score [Data set].
     https://huggingface.co/datasets/aerostratospheric/planetary-stability-score
-

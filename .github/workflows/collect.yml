@@ -1,0 +1,53 @@
+name: Collect Planetary Stability Score
+
+on:
+  schedule:
+    # Hourly at :23 UTC. The live API refreshes about every 15 minutes and keeps
+    # about 3.75 days of history, so an hourly run loses nothing, and the history
+    # backfills any readings missed while a run was delayed.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: planetary-stability-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet "pyarrow>=15"
+
+      - name: Collect latest readings from the public API
+        run: python src/planetary_stability/collect.py
+
+      - name: Commit new readings
+        run: |
+          set -euo pipefail
+          git config user.name "Aerostratospheric Data Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new readings."
+            exit 0
+          fi
+          git commit -m "data(planetary-stability): append readings $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main || true
+            sleep $((i * 3))
+          done
+          exit 1

@@ -30,8 +30,8 @@ configs:
 
 Time series of the **Aerostratospheric Planetary Stability Score**, Aerostratospheric's own 0-100 index of how calm or disturbed Earth's atmosphere, space environment, and seismic activity are. Higher means calmer. Each reading also carries a color-coded band and rating.
 
-- Live score: https://www.midwestsds.com/planetary-stability.html
-- Public API: https://www.midwestsds.com/planetary-stability-api.php
+- Live score: https://www.aerostratospheric.com/planetary-stability.html
+- Public API: https://www.aerostratospheric.com/planetary-stability-api.php
 - Code, collector, and methodology: https://github.com/Midwest-Stratospheric/planetary-stability-score
 
 ## Dataset summary

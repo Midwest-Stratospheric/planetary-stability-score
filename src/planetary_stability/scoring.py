@@ -1,7 +1,7 @@
 """Reference implementation of the Aerostratospheric Planetary Stability Score.
 
 This is a faithful Python port of the scoring logic served live at
-https://www.midwestsds.com/planetary-stability-api.php (model version 1.0.0).
+https://www.aerostratospheric.com/planetary-stability-api.php (model version 1.0.0).
 Given the same upstream responses and the same timestamp, it produces the
 same factor scores, composite score, band, and station rows.
 
@@ -20,7 +20,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
 MODEL_VERSION = "1.0.0"
-USER_AGENT = "AerostratosphericPlanetaryStability/1.0 (https://www.midwestsds.com/planetary-stability.html)"
+USER_AGENT = "AerostratosphericPlanetaryStability/1.0 (https://www.aerostratospheric.com/planetary-stability.html)"
 
 UPSTREAM = {
     "swpc_kp": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",

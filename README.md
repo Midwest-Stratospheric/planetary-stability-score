@@ -2,8 +2,8 @@
 
 The Planetary Stability Score is Aerostratospheric's own 0-100 index of how calm or disturbed Earth's atmosphere, space environment, and seismic activity are right now. It is computed live from public scientific feeds and shown with a color-coded rating.
 
-- Live score and methodology: https://www.midwestsds.com/planetary-stability.html
-- Public JSON API: https://www.midwestsds.com/planetary-stability-api.php
+- Live score and methodology: https://www.aerostratospheric.com/planetary-stability.html
+- Public JSON API: https://www.aerostratospheric.com/planetary-stability-api.php
 - Hugging Face dataset: https://huggingface.co/datasets/aerostratospheric/planetary-stability-score
 
 ## What the score combines

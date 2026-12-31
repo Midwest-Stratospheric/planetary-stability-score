@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Append real Planetary Stability Score readings from the public API to CSV/Parquet.
 
-Source: https://www.midwestsds.com/planetary-stability-api.php (public, read-only).
+Source: https://www.aerostratospheric.com/planetary-stability-api.php (public, read-only).
 
 Each run:
   1. Reads the public API once.
@@ -29,8 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-API_URL = "https://www.midwestsds.com/planetary-stability-api.php"
-USER_AGENT = "AerostratosphericPlanetaryStabilityCollector/2.1 (+https://www.midwestsds.com/planetary-stability.html)"
+API_URL = "https://www.aerostratospheric.com/planetary-stability-api.php"
+USER_AGENT = "AerostratosphericPlanetaryStabilityCollector/2.1 (+https://www.aerostratospheric.com/planetary-stability.html)"
 FACTORS = ["temperature", "atmosphere", "space", "seismic", "hazards"]
 # Added with model v2. Columns for these are appended after the v1 columns so the
 # original column order stays unchanged.

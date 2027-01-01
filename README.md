@@ -84,3 +84,10 @@ Please credit Aerostratospheric and the upstream sources:
 - Aerostratospheric Unified Open Global Weather (UOGW): https://github.com/Midwest-Stratospheric/Unified-Open-Global-Weather
 
 The score is an independent informational index computed by Aerostratospheric. It is not an official government warning, flight advisory, or safety forecast. Naming these data sources does not imply any endorsement or affiliation.
+
+
+## Related Aerostratospheric pages
+
+- [Planetary stability](https://www.aerostratospheric.com/planetary-stability.html)
+- [Research](https://www.aerostratospheric.com/research.html)
+- [Open science hub](https://www.aerostratospheric.com/open-science-hub.html)
